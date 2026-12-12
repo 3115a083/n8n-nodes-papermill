@@ -1,0 +1,96 @@
+{
+  "name": "Papermill Offline Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "fixture"
+      },
+      "id": "fixture",
+      "name": "Test PDF",
+      "type": "n8n-nodes-papermill.papermill",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "validate",
+        "binaryField": "data"
+      },
+      "id": "validate",
+      "name": "Validate PDF",
+      "type": "n8n-nodes-papermill.papermill",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const a=$('Test PDF').first().json;const b=$input.first().json;if(a.test!==true||b.test!==true||a.sha256!==b.sha256||!$input.first().binary?.data)throw new Error('Offline test failed');return [{json:{success:true,sha256:b.sha256,test:true}}];"
+      },
+      "id": "check",
+      "name": "Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Test PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test PDF": {
+      "main": [
+        [
+          {
+            "node": "Validate PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate PDF": {
+      "main": [
+        [
+          {
+            "node": "Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "active": false
+}
