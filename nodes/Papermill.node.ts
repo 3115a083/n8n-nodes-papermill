@@ -1,11 +1,13 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+// n8n types are compile-time only. The host supplies the execution context.
+import type { NodeConnectionTypes } from 'n8n-workflow';
+const MAIN = 'main' as typeof NodeConnectionTypes.Main;
 import { fail,pdfInfo,safeError,select,syntheticPdf,type Provider } from '../src/core';
 import { O2 } from '../src/o2';
 import { Vodafone } from '../src/vodafone';
 export class Papermill implements INodeType {
  description:INodeTypeDescription={
- displayName:'Papermill',name:'papermill',group:['input'],version:1,description:'Retrieve original invoices from supported customer portals',defaults:{name:'Papermill'},inputs:[NodeConnectionTypes.Main],outputs:[NodeConnectionTypes.Main],
+ displayName:'Papermill',name:'papermill',group:['input'],version:1,description:'Retrieve original invoices from supported customer portals',defaults:{name:'Papermill'},inputs:[MAIN],outputs:[MAIN],
  credentials:[
  {name:'papermillO2Api',required:true,displayOptions:{show:{provider:['o2'],operation:['connection','list','download']}}},
  {name:'papermillVodafoneApi',required:true,displayOptions:{show:{provider:['vodafone'],operation:['connection','list','download']}}}
@@ -21,7 +23,7 @@ export class Papermill implements INodeType {
  async execute(this:IExecuteFunctions):Promise<INodeExecutionData[][]>{
  const results:INodeExecutionData[]=[];
  // One execution item per invocation to avoid repeated portal logins and downloads.
- if(this.getInputData().length!==1)throw new NodeOperationError(this.getNode(),'Exactly one input item is required.');
+ if(this.getInputData().length!==1)throw new Error('Exactly one input item is required.');
  try{
  const op=String(this.getNodeParameter('operation',0));
  if(op==='fixture'||op==='validate'){
@@ -47,6 +49,6 @@ export class Papermill implements INodeType {
  results.push({json:{...meta,...info},binary:{data:await this.helpers.prepareBinaryData(bytes,info.filename,info.mimeType)},pairedItem:{item:0}});
  }
  return [results];
- }catch(e){const error=safeError(e);if(this.continueOnFail())return [[{json:{success:false,errorCode:error.code,message:error.message},pairedItem:{item:0}}]];throw new NodeOperationError(this.getNode(),error.code+': '+error.message,{itemIndex:0});}
+ }catch(e){const error=safeError(e);if(this.continueOnFail())return [[{json:{success:false,errorCode:error.code,message:error.message},pairedItem:{item:0}}]];throw new Error(error.code+': '+error.message);}
  }
 }
