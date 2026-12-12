@@ -1,7 +1,7 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow';
 // n8n types are compile-time only. The host supplies the execution context.
 import type { NodeConnectionTypes } from 'n8n-workflow';
-const MAIN = 'main' as NodeConnectionTypes.Main;
+const MAIN = 'main' as typeof NodeConnectionTypes.Main;
 import { fail,pdfInfo,safeError,select,syntheticPdf,type Provider } from '../src/core';
 import { O2 } from '../src/o2';
 import { Vodafone } from '../src/vodafone';
