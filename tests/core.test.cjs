@@ -1,0 +1,14 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const {pdfInfo,syntheticPdf,select,date,safeError}=require('../dist/src/core');
+const {parseO2,parseSubscriptions,fillStage}=require('../dist/src/o2');
+const {parseVodafone,parseAccounts}=require('../dist/src/vodafone');
+const {Http}=require('../dist/src/http');
+test('synthetic PDF yields stable hash and safe filename',()=>{const p=syntheticPdf();const a=pdfInfo(p,'o2','../../a');assert.equal(a.sha256.length,64);assert.equal(a.sha256,pdfInfo(syntheticPdf(),'o2','a').sha256);assert.ok(!a.filename.includes('/'));});
+test('reject HTML and truncated PDF',()=>{assert.throws(()=>pdfInfo(Buffer.from('<html>login</html>'),'o2','1'),/PDF/);assert.throws(()=>pdfInfo(Buffer.from('%PDF-1.4'),'o2','1'),/PDF/);});
+test('invalid dates',()=>assert.throws(()=>date([2026,2,30])));
+test('o2 account and list mapping',()=>{assert.deepEqual(parseSubscriptions({customerData:{customerInfo:{accountInfos:[{subscriptionInfos:[{subscriptionId:42,subscriptionType:'MOBILE',active:true}]}]}}}),['42']);const data=parseO2({invoices:[{date:[2026,12,1],billDocuments:[{billNumber:'A1',documentType:'BILL'}]}]},'42');assert.equal(data[0].date,'2026-12-01');assert.equal(data[0].number,'A1');});
+test('vodafone account and list mapping',()=>{assert.deepEqual(parseAccounts([{userAssets:[{relatedAsset:[{entityType:'billingAccount',id:'urn:vf-de-dxl-tmf:um:123'}]}]}]),['urn:vf-de:123']);const data=parseVodafone({invoices:[{number:'A',date:'2026-12-01',documents:[{documentId:'D',category:'invoice'}]}]},'123');assert.equal(data[0].document,'D');});
+test('MFA and challenge fail closed',()=>{assert.throws(()=>fillStage({stage:'stage-selectMSISDN1',callbacks:[]},{username:'test',password:'test'}),/SMS/);assert.throws(()=>fillStage({stage:'stage-loginLegacy',callbacks:[{output:[{name:'message',value:'startProofOfWork'}]}]},{username:'test',password:'test'}),/challenge/);});
+test('selection dedup and conflict',()=>{const i={id:'a',number:'1',date:'2026-12-01',account:'1',document:'1',kind:'bill'};assert.equal(select([i,i],'',1).length,1);assert.throws(()=>select([i,{...i,document:'2'}],'',1),/Conflicting/);assert.equal(select([i],'2026-12-02',1).length,0);});
+test('no secrets in unexpected errors',()=>assert.ok(!safeError(new Error('secret-password')).message.includes('secret-password')));
+test('SSRF and redirects blocked before credentials leave allowed host',async()=>{let calls=0;const h=new Http(['www.o2online.de'],async()=>{calls++;return new Response('',{status:302,headers:{location:'https://evil.example'}})});await assert.rejects(h.request('https://evil.example'));assert.equal(calls,0);assert.equal((await h.request('https://www.o2online.de')).status,302);assert.equal(calls,1);});
