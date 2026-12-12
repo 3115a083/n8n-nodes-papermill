@@ -1,0 +1,45 @@
+{
+  "name": "n8n-nodes-papermill",
+  "version": "0.1.0-beta.1",
+  "description": "Read-only invoice retrieval from customer portals",
+  "license": "BSD-2-Clause",
+  "keywords": [
+    "n8n-community-node-package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/3115a083/n8n-nodes-papermill.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.cjs"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/PapermillO2Api.credentials.js",
+      "dist/credentials/PapermillVodafoneApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Papermill.node.js"
+    ]
+  },
+  "dependencies": {
+    "tough-cookie": "5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
