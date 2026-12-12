@@ -23,3 +23,7 @@ Node.js 22, npm install --ignore-scripts, npm test, npm pack --dry-run. Review d
 ## Acceptance
 
 Build, offline unit tests, mocked provider flows, isolated n8n integration, live connection/list/download for each provider, manual review of authentication challenges and dependency lockfile, then controlled downstream test. No release or production deployment until reviewed.
+
+## Host security boundary
+
+The package uses n8n-workflow only as a compile-time development dependency. It does not load or install another copy at runtime. The production dependency audit remains mandatory. The n8n host itself still owns its dependency graph: GHSA-mrhx-c7xc-m3w5 affects the Zod 3 dependency in the examined n8n-workflow 3.5.3 graph. This change does not patch the host or make the development dependency graph vulnerability-free. Keep n8n updated; check host advisories independently. The unverified beta is not a verified community node and still requires an isolated runtime test.

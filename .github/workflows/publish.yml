@@ -1,6 +1,9 @@
 name: Stage npm beta
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['release/0.1.0-beta.1.stage']
 permissions:
   contents: read
 concurrency:
