@@ -26,6 +26,7 @@ jobs:
       - run: npm pack --ignore-scripts
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: npm-beta-tarball
           path: n8n-nodes-papermill-0.1.0-beta.1.tgz
           if-no-files-found: error
